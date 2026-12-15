@@ -1,0 +1,72 @@
+.gull { display: block; flex: none; }
+.mast { fill: color-mix(in srgb, var(--text) 24%, var(--bg)); }
+.body { fill: var(--text); }
+.wing { fill: var(--text-3); }
+.tip { fill: color-mix(in srgb, var(--text) 32%, var(--bg)); }
+.beak { fill: var(--accent); }
+.leg { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.eye { fill: var(--bg); }
+.line { fill: none; stroke: var(--bg); stroke-width: 3; stroke-linecap: round; }
+.tuft { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
+.tube { fill: color-mix(in srgb, var(--text) 32%, var(--bg)); }
+.tube2 { fill: color-mix(in srgb, var(--text) 45%, var(--bg)); }
+.lens { fill: var(--accent); }
+
+.empty, .full { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: var(--sans); color: var(--text); }
+.empty { padding: 32px 24px; }
+.emptyTitle { margin: 16px 0 0; font-size: 16px; line-height: 24px; font-weight: 500; text-wrap: balance; }
+.emptyText { margin: 8px 0 0; max-width: 44ch; font-size: 14px; line-height: 20px; color: var(--text-2); text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+
+.full { box-sizing: border-box; min-height: 100dvh; padding: 32px 24px; background: var(--bg); animation: rise var(--slow) var(--ease); }
+.fullTitle { margin: 24px 0 0; font-size: 28px; line-height: 36px; font-weight: 500; text-wrap: balance; }
+.full .emptyText { font-size: 16px; line-height: 24px; }
+.reference { margin: 24px 0 0; font-size: 13px; line-height: 20px; color: var(--text-2); }
+.reference code { font-family: var(--mono); color: var(--text); user-select: all; }
+
+.offlineSlot { position: fixed; z-index: 60; top: 68px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+.offline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  margin: 0;
+  padding: 8px 16px 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+  font: 14px/20px var(--sans);
+  color: var(--text-2);
+  pointer-events: auto;
+  animation: rise var(--slow) var(--ease);
+}
+.offline strong { display: block; font-weight: 500; color: var(--text); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+.loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; height: 100%; min-height: 240px; font-family: var(--sans); }
+.loading svg { width: min(240px, 50vmin); }
+.loading p { margin: 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.disk { fill: var(--panel); stroke: var(--line-strong); stroke-width: 1.5; }
+.grid, .meridian { fill: none; stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* Un cosinus, donc une vraie rotation vue de face : un méridien va d'un bord à l'autre et revient. */
+.meridian { transform-origin: 100px 100px; animation: spin 12s linear infinite; }
+@keyframes spin {
+  0% { transform: scaleX(1); }
+  8.33% { transform: scaleX(0.866); }
+  16.67% { transform: scaleX(0.5); }
+  25% { transform: scaleX(0); }
+  33.33% { transform: scaleX(-0.5); }
+  41.67% { transform: scaleX(-0.866); }
+  50% { transform: scaleX(-1); }
+  58.33% { transform: scaleX(-0.866); }
+  66.67% { transform: scaleX(-0.5); }
+  75% { transform: scaleX(0); }
+  83.33% { transform: scaleX(0.5); }
+  91.67% { transform: scaleX(0.866); }
+  100% { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .full, .offline { animation: none; }
+  .meridian { animation-play-state: paused; }
+}

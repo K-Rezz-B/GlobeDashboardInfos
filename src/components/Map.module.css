@@ -1,0 +1,55 @@
+.stage { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+.host { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.host[data-hit] { cursor: pointer; }
+.host:active { cursor: grabbing; }
+.host:focus-visible { outline-offset: -2px; }
+.host > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms var(--ease); }
+.host[data-ready] > canvas { opacity: 1; }
+.overlay { pointer-events: none; }
+.state { position: absolute; inset: 0; right: var(--right, 0); display: grid; place-items: center; padding: 24px; pointer-events: none; }
+.state > * { pointer-events: auto; }
+
+.tip { position: absolute; top: 0; left: 0; z-index: 3; display: grid; max-width: 224px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--raised); font-size: 13px; line-height: 18px; pointer-events: none; opacity: 0; transition: opacity var(--fast) var(--ease); }
+.tip[data-on] { opacity: 1; }
+.tip strong { font-weight: 500; }
+.tip span { color: var(--text-2); }
+@media (hover: none) { .tip { display: none; } }
+
+.coords { position: absolute; left: 20px; bottom: 20px; padding: 4px 8px; border-radius: 6px; background: var(--panel); color: var(--text-2); font: 400 12px/16px var(--mono); pointer-events: none; }
+
+.bar { position: absolute; bottom: 12px; left: 0; right: var(--right, 0); z-index: 5; display: flex; gap: 8px; width: max-content; margin: 0 auto; animation: rise var(--slow) var(--ease); }
+.menuBox { position: relative; display: flex; }
+.trigger { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); color: var(--text-2); font: 500 13px/20px var(--sans); white-space: nowrap; cursor: pointer; transition: color var(--fast) var(--ease), background-color var(--fast) var(--ease); }
+.trigger:hover, .trigger[aria-expanded="true"] { color: var(--text); background: var(--raised); }
+.menu { position: absolute; right: 0; bottom: calc(100% + 8px); width: 272px; max-height: min(480px, 60dvh); overflow-y: auto; padding: 4px 8px 8px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); box-shadow: 0 12px 32px rgb(0 0 0 / 0.4); animation: rise var(--mid) var(--ease); }
+.menu h3 { padding: 12px 8px 8px; color: var(--text-2); font-size: 12px; line-height: 16px; }
+.styles > * { display: flex; background: var(--bg); }
+.styles button { flex: 1; justify-content: center; padding: 0 8px; }
+.option { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); text-align: left; cursor: pointer; transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
+.option:hover { background: var(--card); color: var(--text); }
+.option[aria-checked="true"] { color: var(--text); }
+.switch { position: relative; flex: none; width: 32px; height: 20px; border-radius: 10px; background: #3a3b40; transition: background-color var(--fast) var(--ease); }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--text); transition: transform var(--fast) var(--ease), background-color var(--fast) var(--ease); }
+.option[aria-checked="true"] .switch { background: var(--accent); }
+.option[aria-checked="true"] .switch::after { transform: translateX(12px); background: #17181a; }
+
+.zoom { position: absolute; right: calc(var(--right, 0px) + 12px); bottom: 12px; z-index: 4; display: grid; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); animation: rise var(--slow) var(--ease); }
+.zoom button > span { bottom: auto; left: auto; right: calc(100% + 8px); top: 50%; transform: translateY(-50%) !important; }
+
+.legend { position: absolute; left: 20px; bottom: 56px; z-index: 4; display: grid; gap: 4px; max-width: 240px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); animation: rise var(--slow) var(--ease); }
+.legend h2 { font-size: 13px; line-height: 20px; }
+.legend li { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 12px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.legend li i { flex: none; width: 16px; height: 12px; border-radius: 2px; }
+.legend p { padding-top: 4px; color: var(--text-3); font-size: 12px; line-height: 16px; }
+
+@media (max-width: 899px) {
+  .bar { left: 8px; right: auto; bottom: 8px; margin: 0; }
+  .trigger { padding: 0 12px; }
+  .trigger span { max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
+  .menu { position: fixed; inset: auto 8px 8px; width: auto; max-height: 72dvh; z-index: 30; }
+  .option { height: 44px; }
+  .zoom { top: 8px; right: 8px; bottom: auto; }
+  .coords { top: 8px; bottom: auto; left: 8px; }
+  .legend { left: 8px; top: 36px; bottom: auto; max-width: 180px; padding: 8px 12px; }
+  .legend p { display: none; }
+}

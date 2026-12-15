@@ -1,0 +1,9 @@
+.ticker { height: 40px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-top: 1px solid var(--line); background: var(--panel); animation: rise var(--slow) var(--ease); }
+.ticker:focus-visible { outline-offset: -2px; }
+.ticker dl { display: flex; justify-content: space-between; gap: 24px; width: max-content; min-width: 100%; height: 100%; padding: 0 16px; align-items: center; }
+.ticker dl > div { display: flex; gap: 8px; white-space: nowrap; font-size: 13px; }
+.ticker dt { color: var(--text-2); }
+.ticker dd { font: 400 12px/20px var(--mono); }
+.ticker span { color: var(--text-2); }
+.ticker span[data-way="up"] { color: var(--up); }
+.ticker span[data-way="down"] { color: var(--down); }
