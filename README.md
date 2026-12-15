@@ -55,6 +55,8 @@ d'origine. Le lieu et le domaine d'un sujet sont déduits automatiquement de son
 
 - **Sujet** : les articles qui parlent du même fait sont regroupés par ressemblance de leurs titres et de leurs chapôs.
 - **Chaleur** : nombre de médias différents qui en parlent, divisé par deux toutes les 12 heures depuis le dernier article.
+- **Domaine** : mots et expressions du titre, puis du chapô, et rubrique du flux. La vie politique française va dans
+  Société ; Géopolitique garde les relations entre États et la politique des autres pays.
 - **Lieu** : villes, pays, dirigeants et institutions reconnus dans les titres. Sans lieu cité, le sujet reste dans le
   tableau mais pas sur la carte.
 - **Fenêtre** : les articles des 72 dernières heures.

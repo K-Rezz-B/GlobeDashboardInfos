@@ -14,49 +14,124 @@ export const DOMAINS: { id: Domain; label: string; color: string }[] = [
 export const DOMAIN = Object.fromEntries(DOMAINS.map((d) => [d.id, d])) as Record<Domain, (typeof DOMAINS)[number]>;
 export const isDomain = (v: string | null): v is Domain => !!v && Object.hasOwn(DOMAIN, v);
 
-/** Mots sans accent, en minuscules. Une étoile finale accepte toutes les terminaisons. */
-const WORDS: Record<Domain, string> = {
-  conflits:
-    "armement* programme-nucleaire arme-nucleaire armes-nucleaires munitions armes ogive* defense-aerienne char chars guerre guerres frappe frappes bombardement* missile* drone* cessez-le-feu treve offensive armee armees soldat* militaires otage* attentat* terroris* djihadis* jihadis* combats front rebelle* milice* hezbollah hamas houthi* rsf obus raid raids invasion assaut tirs roquette* insurge* putsch",
-  geopolitique:
-    "independantis* autonomis* exil politique politiques presidentielle* candidat* loi lois diplomat* sommet g7 g20 onu otan ue president* ministre* election* elections scrutin vote parlement senat sanction* traite alliance ambassad* souverain* gouvernement* coalition referendum opposition chancelier kremlin maison-blanche pourparlers negociation* accord geopolitique* frontier* migra* extraditi* dissolution motion depute* trump poutine zelensky macron netanyahou demission dictat* regime brics",
-  economie:
-    "econom* inflation croissance bourse* marche marches banque* bce fed taux dette budget* pib recession droits-de-douane douanier* export* import* entreprise* milliard* chomage salaire* fiscal* impot* investiss* actions wall-street cac dollar euro yuan faillite usine* industri* commerce fusion rachat bitcoin crypto* emploi* licenciement* pouvoir-d-achat agricol*",
-  energie:
-    "energ* petrole petrolier* gaz gazier* opep nucleaire electricite electrique* baril gazoduc oleoduc eolien* solaire photovoltai* hydrogene charbon reacteur* edf carburant* raffinerie* uranium gnl ormuz megawatt* gigawatt* batterie*",
-  sante:
-    "sante virus epidemi* pandemi* vaccin* maladie* hopital hopitaux oms medicament* cancer* ebola grippe covid* medecin* variole cholera medica* patients traitement bacterie* rougeole paludisme infirmier*",
-  climat:
-    "climat* rechauffement secheresse inondation* ouragan cyclone typhon tempete* seisme* incendie* biodiversite co2 cop30 cop31 cop32 canicule* pollution deforestation eruption volcan* tsunami emissions environnement* ecolog* glacier* intemperies espece* pesticide* crue* neige glissement-de-terrain",
-  technologie:
-    "ia intelligence-artificielle openai chatgpt google apple microsoft nvidia meta amazon tesla spacex starlink robot* puce puces semi-conducteur* cyber* algorithme* technolog* numerique* satellite* fusee* nasa smartphone* application* tiktok logiciel* quantique startup* start-up anthropic samsung huawei data-center* datacenter* piratage internet fuite-de-donnees faille-de-securite mises-a-jour centres-de-donnees",
-  societe:
-    "explosion* accident* crash naufrage* deraillement meurtre* proces justice tribunal condamne* prison cour-supreme religion* pape genocide* trafic cocaine drogue* escroquerie police television* medias journaliste* deuil",
+/**
+ * Vocabulaire par domaine, sans accent et en minuscules. `-` relie les mots d'une expression, une étoile finale accepte
+ * toutes les terminaisons. Trois forces : un mot qui suffit à classer, un indice net, un simple indice (mot courant ou
+ * souvent imagé). Une expression l'emporte toujours sur les mots qu'elle contient : « essais nucléaires » ne compte pas
+ * pour « nucléaire ». La vie politique française va dans Société : Géopolitique garde les relations entre États et la
+ * politique des autres pays.
+ */
+const WORDS: Record<Domain, [strong: string, clear: string, weak: string]> = {
+  conflits: [
+    "programme-nucleaire programmes-nucleaires arme-nucleaire armes-nucleaires essais-nucleaires defense-nucleaire dissuasion-nucleaire tete-nucleaire tetes-nucleaires ogive* armement* rearmement* bombardement* missile* cessez-le-feu defense-aerienne chasseur-bombardier helicoptere-de-combat avion-de-chasse avions-de-chasse aviation-de-chasse ligne-de-front sur-le-front echange-de-prisonniers porte-avions porte-avion forces-armees armee-de-terre armee-de-l-air marine-nationale ministere-des-armees ministre-des-armees attentat* terroris* djihadis* jihadis* milice* houthi* hezbollah hamas rsf armes-biologiques armes-chimiques crimes-de-guerre guerre-en guerre-contre sous-marin-nucleaire avion-espion",
+    "guerre guerres drone* frappe frappes armee armees militaire* soldat* treve combats otage* rebelle* raid raids invasion assaut tirs roquette* insurge* putsch obus munitions troupes f-35 affrontements affrontement-arme civils-tues",
+    "offensive attaque attaques armes arme brigade regiment* cavalerie defense front char chars menace* otan",
+  ],
+  geopolitique: [
+    "onu nations-unies diplomat* diplomatie ambassad* geopolitique* sommet-des conseil-de-securite droit-international cour-penale-internationale cpi relations-internationales independantis* politique-etrangere visas-diplomatiques commission-europeenne union-africaine brics hcr chute-du-gouvernement crise-politique watergate cisjordanie appel-au-dialogue",
+    "g7 g20 trump visite-officielle relations-avec espion* extreme-droite commission-d-enquete refugie* fbi traite alliance* pourparlers sanction* extradition* extrader kremlin maison-blanche coalition souverain* otan election* elections legislatives referendum scrutin dictat* regime exil autonomis* prisonniers-politiques souverainete annexion frontiere* parlement-europeen von-der-leyen union-europeenne dirigeants chef-d-etat xi-jinping poutine zelensky netanyahou talibans lavrov guterres",
+    "macron pentagone presidentielle president* gouvernement* ministre* parlement politique politiques opposition accord vote loi lois negociation* dialogue ue sommet migra* peuple minorites repression pouvoir demission tensions",
+  ],
+  economie: [
+    "inflation pib recession droits-de-douane guerre-commerciale accord-commercial banque-centrale banques-centrales wall-street taux-d-interet taux-directeur* pouvoir-d-achat zone-euro fmi bce faillite* taxe-fonciere impots impot fiscal* licenciement* chomage suppressions-de-postes suppressions-d-emplois marche-immobilier bourse-de actionnaire* cryptomonnaie* arret-maladie arrets-maladie tickets-restaurant*",
+    "econom* croissance bourse* banque* dette budget* taxe taxes exportation* importation* entreprise* investiss* milliard* salaire* salaria* patronat usine* industri* commerce commercia* rachat rachete* bitcoin crypto* emploi* peage* retraite* billets-en-euros terres-rares tourisme low-cost consommation immobilie* automobile* constructeur* conso tarif* patron patrons privatis* actions-en-bourse",
+    "marche marches fed taux dollar euro euros yuan fusion capital agricol* prix vente ventes concurrence client clients compagnie* million millions",
+  ],
+  energie: [
+    "petrole petrolier* opep gazoduc* oleoduc* photovolta* eolien* energies-fossiles energie-nucleaire relance-du-nucleaire centrale-nucleaire centrales-nucleaires dechets-nucleaires reacteur-nucleaire reacteurs-nucleaires gaz-naturel gnl uranium edf engie orano raffinerie* megawatt* gigawatt* hydrogene crise-de-l-energie crise-energetique transition-energetique parc-solaire panneaux-solaires energies-renouvelables prix-de-l-electricite prix-du-gaz prix-du-petrole",
+    "energie energies energetique* electricite gaz gazier* nucleaire baril reacteur* carburant* charbon solaire barrage-hydroelectrique",
+    "electrique* batterie* ormuz biomasse granules-de-bois",
+  ],
+  sante: [
+    "epidemi* pandemi* vaccin* cancer* ebola covid* variole cholera rougeole paludisme tuberculose bronchiolite anti-rage grippe medicament* hopital hopitaux hospices antibiotique* derembourse* sante-publique sante-mentale assurance-maladie deserts-medicaux laboratoires-d-analyses obesite diabete alzheimer",
+    "sante virus maladie* oms medecin* medica* patients traitement bacterie* infirmier* soignant* samu hospitali* urgences therap* chirurgi* ultra-transformes vih sida malnutrition",
+    "cerveau alcool tabac toxique* symptome* sommeil nutrition",
+  ],
+  climat: [
+    "rechauffement changement-climatique crise-du-climat crise-climatique dereglement-climatique secheresse* inondation* ouragan* cyclone* typhon* seisme* tremblement-de-terre tremblements-de-terre tsunami* incendies incendie-de-foret feux-de-foret biodiversite co2 gaz-a-effet-de-serre cop30 cop31 cop32 canicule* deforestation eruption volcan* glissement-de-terrain glissements-de-terrain catastrophe-naturelle catastrophes-naturelles pesticide* especes-en-peril especes-menacees el-nino la-nina climatolog* peril-ecologique artificialis* eau-potable emissions-de-co2 emissions-de-gaz defense-de-l-amazonie",
+    "climat climatique* pollution polluant* ecolog* environnement glacier* intemperies crue* tempete* ornitholog* oiseaux foret* luttes-pour-l-eau",
+    "environnemental* espece especes emissions neige meteo amazonie incendie nature magnitude",
+  ],
+  technologie: [
+    "intelligence-artificielle openai chatgpt anthropic nvidia semi-conducteur* cyberattaque* cybercrimin* cybersecurite ransomware rancongiciel* hacker* piratage pirates pirate fuite-de-donnees fuite-de-donnees-personnelles faille-de-securite failles-de-securite centres-de-donnees data-center* datacenter* windows iphone android smartphone* logiciel* quantique ordinateur* spacex starlink instagram whatsapp facebook tiktok siri ios llm taxis-autonomes voiture-autonome voitures-autonomes",
+    "ia ai google apple microsoft meta samsung huawei tesla amazon robot* puce puces algorithme* numerique* startup* start-up nasa esa iss fusee* orbite orbita* spatial* vaisseau* reseaux-sociaux developpeurs applis appli elon-musk sam-altman 2g 5g ovnis",
+    "technolog* internet satellite* application* mises-a-jour mise-a-jour cyber* innovation panne biotechnolog* videos",
+  ],
+  societe: [
+    "explosion explosions deflagration* fusillade* usine-d-armement usine-de-munitions usine-d-explosifs usine-d-armes presidentielle-2027 elysee-2027 assemblee-nationale matignon conseil-d-etat conseil-constitutionnel securite-sociale rn lfi ps udc le-pen melenchon lisnard bardella attal edouard-philippe lecornu tondelier retailleau binet assurance-chomage code-du-travail arcom cnews lyceen* armes-a-feu arme-a-feu genocide* cocaine stupefiants narcotrafi* meurtre* feminicide* escroquerie* metoo negociations-salariales tickets-de-metro",
+    "natalite accident* collision crash naufrage* deraillement proces justice tribunal juge condamne* prison cour-supreme religion* religieu* pape trafic drogue* police policier* policiere* journaliste* medias deuil corruption enquete greve sncf cinema festival ecole ecoles etudiant* villages arrestation arrete suspect ex-compagne sorcieres",
+    "television musique mort morts enfants famille familles manifestation* mobilisation* television* culture livre histoire",
+  ],
 };
 
-const RULES = (Object.entries(WORDS) as [Domain, string][]).map(([id, words]) => {
-  const list = words.split(/\s+/).map((w) => w.replaceAll("-", " "));
-  return { id, exact: list.filter((w) => !w.endsWith("*")), stems: list.filter((w) => w.endsWith("*")).map((w) => w.slice(0, -1)) };
-});
+/** Expressions imagées ou trompeuses : elles ne comptent pour aucun domaine. */
+const IGNORED =
+  "carburant-prefere explosion-des-prix explosion-des-ventes explosion-des-cas explosion-des-couts explosion-du-nombre explosion-de-la-dette explosion-de-joie veritable-seisme seisme-politique tempete-politique ouragan-politique tempete-dans-un-verre-d-eau tempete-mediatique feu-vert guerre-des-prix guerre-des-nerfs guerre-froide guerre-mondiale front-commun fait-front font-front faire-front bras-de-fer comme-arme arme-de impulsion-electrique impulsions-electriques pistolet-electrique taser climat-de climat-social climat-politique climat-des-affaires cheval-de-troie coup-de-froid coup-de-frein coup-d-eclat images-satellite images-satellites image-satellite une-fusee en-especes trafic-des-trains trafic-ferroviaire trafic-aerien cas-de-la marche-a-suivre marche-arriere en-marche est-mort energie-du-desespoir a-la-cle pouvoirs-publics passation-du-pouvoir a-peine-au-pouvoir histoire-de-l fil-info juge-que mise-en-marche cellule-de-crise sous-le-choc etat-profond compte-a-rebours";
 
-function hits(text: string, rule: (typeof RULES)[number]): number {
-  const padded = ` ${text} `;
-  let n = 0;
-  for (const w of rule.exact) if (padded.includes(` ${w} `)) n++;
-  for (const s of rule.stems) if (padded.includes(` ${s}`)) n++;
-  return n;
+interface Entry { domain: Domain | null; weight: number; id: number }
+const EXACT = new Map<string, Entry>();
+const STEMS = new Map<string, Entry>();
+let longest = 1;
+let count = 0;
+const learn = (words: string, domain: Domain | null, weight: number) => {
+  for (const raw of words.split(/\s+/).filter(Boolean)) {
+    const word = raw.replaceAll("-", " ").replace(/\*$/, "");
+    (raw.endsWith("*") ? STEMS : EXACT).set(word, { domain, weight, id: count++ });
+    longest = Math.max(longest, word.split(" ").length);
+  }
+};
+for (const [id, levels] of Object.entries(WORDS) as [Domain, [string, string, string]][]) levels.forEach((words, i) => learn(words, id, [4, 2.6, 1][i]!));
+learn(IGNORED, null, 0);
+
+/** Racine la plus longue ; celle d'une expression doit contenir autant de mots que le texte comparé. */
+const stem = (phrase: string, words: number): Entry | undefined => {
+  const from = words === 1 ? 2 : phrase.lastIndexOf(" ") + 1;
+  for (let n = phrase.length; n > from; n--) {
+    const e = STEMS.get(phrase.slice(0, n));
+    if (e) return e;
+  }
+};
+
+/** Points de chaque domaine dans un texte. Chaque mot ne sert qu'une fois, à l'expression la plus longue qui le contient. */
+function points(text: string): Map<Domain, number> {
+  const words = text.split(" ");
+  const seen = new Set<number>();
+  const out = new Map<Domain, number>();
+  for (let i = 0; i < words.length; i++) {
+    for (let n = Math.min(longest, words.length - i); n > 0; n--) {
+      const phrase = words.slice(i, i + n).join(" ");
+      const e = EXACT.get(phrase) ?? stem(phrase, n);
+      if (!e) continue;
+      if (e.domain && !seen.has(e.id)) out.set(e.domain, (out.get(e.domain) ?? 0) + e.weight);
+      seen.add(e.id);
+      i += n - 1;
+      break;
+    }
+  }
+  return out;
 }
 
-/** Classe un article : mots du titre (3 points), du chapô (1) et rubrique du flux (2,5). Textes déjà passés par `normalize`. */
-export function classify(title: string, summary: string, prior: Domain | null): Domain {
+/** Points donnés par la rubrique du flux ou de l'adresse : un mot net du titre suffit presque à la contredire. */
+const PRIOR = 2.5;
+
+/**
+ * Classe un article d'après son titre, son chapô (compté au tiers, plafonné) et sa rubrique. Textes déjà passés par
+ * `normalize`. `abroad` : le titre cite un autre pays que la France, donc un mot de politique y relève de la géopolitique.
+ */
+export function classify(title: string, summary: string, prior: Domain | null, abroad = false): Domain {
+  const inTitle = points(title);
+  const inSummary = points(summary);
+  // Un sommet ou un ministre étranger compte plus qu'un mot courant, jamais plus qu'un mot qui suffit à classer.
+  const politics = inTitle.get("geopolitique") ?? 0;
+  if (abroad && politics && politics < 3.9) inTitle.set("geopolitique", Math.min(3.9, politics + 1.7));
   let best: Domain = prior ?? "societe";
-  // Sans rubrique, un mot isolé du chapô ne suffit pas : il en faut deux, ou un dans le titre.
-  let bestScore = prior ? 2.5 : 1;
-  for (const rule of RULES) {
-    const score = hits(title, rule) * 3 + Math.min(3, hits(summary, rule)) + (prior === rule.id ? 2.5 : 0);
+  // Sans rubrique, un indice isolé du chapô ne suffit pas.
+  let bestScore = prior ? PRIOR : 1.2;
+  for (const { id } of DOMAINS) {
+    const score = (inTitle.get(id) ?? 0) + Math.min(2.5, (inSummary.get(id) ?? 0) * 0.35) + (prior === id ? PRIOR : 0);
     if (score > bestScore) {
       bestScore = score;
-      best = rule.id;
+      best = id;
     }
   }
   return best;

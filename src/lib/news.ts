@@ -2,6 +2,7 @@ import { XMLParser } from "fast-xml-parser";
 import { buildStories } from "./cluster";
 import { classify } from "./domains";
 import { FEEDS, type Feed } from "./feeds";
+import { findPlaces } from "./gazetteer";
 import { normalize, plain } from "./text";
 import type { Article, Domain, NewsPayload } from "./types";
 
@@ -11,11 +12,11 @@ const parser = new XMLParser({ ignoreAttributes: true, processEntities: false, p
 
 /** Sujets hors du périmètre de Vigie : sport, jeux, rubriques pratiques et commerciales. */
 const OFF_TOPIC =
-  /\b(wow|world of warcraft|films?|marvel|disney|gaming|meilleures offres|leasing|boxe|jeux olympiques|formule 1|cyclisme|marathon|coupe du monde|mondial 20\d\d|handball|basket|gta|fire tv|iptv|streaming|meilleure?s? (?:vpn|smartphones?|pc|casques?|tv)|idees? cadeaux?|foot|football|ligue 1|ligue des champions|psg|rugby|tennis|nba|mercato|biathlon|ski alpin|jeux video|horoscope|bon plan|bons plans|promo|soldes|black friday|netflix|playstation|ps5|xbox|nintendo|loto|euromillions|recette|test du|prix casse|quiz|mots croises|newsletter|semaine en images|vpn|abonnement)\b/;
+  /\b(wow|world of warcraft|films?|teaser|trailer|bande annonce|remake|james bond|dragon ball|avengers|thunderbolts|lord of the rings|star wars|nouvel episode|marvel|disney|gaming|meilleures offres|leasing|boxe|jeux olympiques|formule 1|cyclisme|marathon|coupe du monde|mondial 20\d\d|handball|basket|gta|fire tv|iptv|streaming|meilleure?s? (?:vpn|smartphones?|pc|casques?|tv)|idees? cadeaux?|foot|football|ligue 1|ligue des champions|psg|rugby|tennis|nba|mercato|biathlon|ski alpin|jeux video|horoscope|bon plan|bons plans|promo|soldes|black friday|netflix|playstation|ps5|xbox|nintendo|loto|euromillions|recette|test du|prix casse|quiz|mots croises|newsletter|semaine en images|vpn|abonnement)\b/;
 
 /** Revues de presse, directs d'antenne et sommaires : plusieurs sujets en un titre, donc jamais une histoire. */
 const DIGEST =
-  /^(a la une|revue de presse|le journal|journal de|l essentiel de|l info du jour|les informes)\b|\b(ca dit quoi|les informes d[ue]|onvousrepond|matinale du)\b|\bl actu (en|du|de|a|au) .*\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/;
+  /^(a la une|l integrale d[eu]|l integrale des|le supplement du|revue de presse|le journal|journal de|l essentiel de|l info du jour|les informes)\b|\b(ca dit quoi|les informations de la nuit|les informes d[ue]|onvousrepond|matinale du)\b|\bl actu (en|du|de|a|au) .*\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/;
 /** Séquences d’antenne remises en ligne : « Invité (société) : sujet - 15/12 ». */
 const REPLAY = / - \d{1,2}\/\d{2}$/;
 
@@ -46,7 +47,8 @@ export function parseFeed(xml: string, feed: Feed, now: number): Article[] {
     const from = section(url);
     if (from === "hors-sujet" || OFF_TOPIC.test(norm) || DIGEST.test(norm) || REPLAY.test(title)) continue;
     const summary = plain(item.description, 320);
-    out.push({ title, url, source: feed.media, at: Math.min(at, now), summary, domain: classify(norm, normalize(summary), from ?? feed.domain) });
+    const abroad = findPlaces(title).some((m) => m.place.country !== "FR");
+    out.push({ title, url, source: feed.media, at: Math.min(at, now), summary, domain: classify(norm, normalize(summary), from ?? feed.domain, abroad) });
   }
   return out;
 }
