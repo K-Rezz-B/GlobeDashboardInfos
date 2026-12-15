@@ -80,8 +80,13 @@ async function readAll(feeds: Feed[], now: number): Promise<(Article[] | null)[]
       const i = next++;
       for (let attempt = 0; attempt < 2 && !out[i]; attempt++) {
         const t = Date.now();
-        out[i] = await readFeed(feeds[i]!, now).catch(() => null);
+        out[i] = await readFeed(feeds[i]!, now).catch((e: unknown) => {
+          console.warn(`Flux en échec : ${feeds[i]!.media}, essai ${attempt + 1}, ${e instanceof Error ? e.message : String(e)}`);
+          return null;
+        });
         if (Date.now() - t > 3_000) break;
+        // Laisse passer une panne brève avant le second essai.
+        if (!out[i] && !attempt) await new Promise((r) => setTimeout(r, 700));
       }
     }
   };

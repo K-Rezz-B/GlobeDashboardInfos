@@ -41,7 +41,8 @@ describe("lecture d'un flux RSS", () => {
   it("coupe un texte long sur un mot", () => expect(plain("un deux trois quatre", 10)).toBe("un deux…"));
 });
 
-describe("collecte", () => {
+// Délai large : chaque flux en erreur est réessayé après une courte pause.
+describe("collecte", { timeout: 15_000 }, () => {
   it("garde les autres médias quand l'un tombe, et le signale", async () => {
     const date = new Date().toUTCString();
     vi.stubGlobal("fetch", vi.fn(async (url: string) => (url.includes("rfi.fr") ? new Response("", { status: 500 }) : new Response(rss(item({ date, link: url }))))));

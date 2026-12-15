@@ -2,6 +2,11 @@ import type { Domain } from "./types";
 
 export interface Feed { media: string; url: string; domain: Domain | null }
 
+/*
+ * Euronews n'est pas dans la liste : son hébergeur refuse la lecture automatique de ses flux (HTTP 406), depuis Vercel
+ * comme depuis un poste (constaté le 15/12/2026). On respecte ce refus plutôt que de le contourner.
+ */
+
 /** Flux RSS publics des médias, en français. `domain` = rubrique du flux, qui pèse dans le classement. */
 export const FEEDS: Feed[] = [
   { media: "France 24", url: "https://www.france24.com/fr/rss", domain: null },
@@ -15,8 +20,8 @@ export const FEEDS: Feed[] = [
   { media: "Le Monde", url: "https://www.lemonde.fr/planete/rss_full.xml", domain: "climat" },
   { media: "Le Monde", url: "https://www.lemonde.fr/sante/rss_full.xml", domain: "sante" },
   { media: "Le Monde", url: "https://www.lemonde.fr/pixels/rss_full.xml", domain: "technologie" },
-  { media: "Euronews", url: "https://fr.euronews.com/rss?level=theme&name=news", domain: null },
-  { media: "Euronews", url: "https://fr.euronews.com/rss?level=vertical&name=business", domain: "economie" },
+  { media: "TV5Monde", url: "https://information.tv5monde.com/rss.xml", domain: null },
+  { media: "Le Temps", url: "https://www.letemps.ch/articles.rss", domain: null },
   { media: "Franceinfo", url: "https://www.francetvinfo.fr/monde.rss", domain: null },
   { media: "Franceinfo", url: "https://www.francetvinfo.fr/economie.rss", domain: "economie" },
   { media: "Franceinfo", url: "https://www.francetvinfo.fr/sante.rss", domain: "sante" },
